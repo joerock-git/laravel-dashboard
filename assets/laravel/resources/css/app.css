@@ -6,7 +6,7 @@
 
 :root {
     /* Light theme (default) */
-    --bg:#F7F8FC; --bg3:#ffffff; --bg4:#F1F3F9; --white:#ffffff;
+    --bg:#F7F8FC; --bg2:#ECEFF6; --bg3:#ffffff; --bg4:#F1F3F9; --white:#ffffff;
     /* พื้นของการ์ดและกล่องลอย ต้องทึบเสมอ ไม่งั้นเนื้อหาข้างหลังทะลุขึ้นมา */
     --card:#ffffff;
     --field-bg:#F4F6FB;
@@ -30,7 +30,7 @@
 }
 
 body.dark {
-    --bg:#08090c; --bg3:#13161e; --bg4:#1a1f2e; --white:#13161e;
+    --bg:#08090c; --bg2:#1d2232; --bg3:#13161e; --bg4:#1a1f2e; --white:#13161e;
     --card:#13161e;
     --field-bg:#0e1117;
     --border:#1e2535; --border2:#252d3f;
