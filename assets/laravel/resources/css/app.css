@@ -1,0 +1,251 @@
+/* ───────────────────────────────────────────────────────────────
+   LA Dashboard System — global theme (custom CSS, ไม่ใช้ Tailwind)
+   ชุดตัวแปรและ utility class เดียวกับระบบ CNX HR เพื่อความคุ้นมือของทีม
+   ใช้ร่วมกันทั้ง AppLayout / Home / ทุกโมดูล
+   ─────────────────────────────────────────────────────────────── */
+
+:root {
+    /* Light theme (default) */
+    --bg:#F7F8FC; --bg3:#ffffff; --bg4:#F1F3F9; --white:#ffffff;
+    /* พื้นของการ์ดและกล่องลอย ต้องทึบเสมอ ไม่งั้นเนื้อหาข้างหลังทะลุขึ้นมา */
+    --card:#ffffff;
+    --field-bg:#F4F6FB;
+    --border:#E2E4EF; --border2:#CDD0E3;
+    --text:#0F1523; --text2:#3A3F57; --muted:#4A4D68; --muted2:#555A78;
+    --accent:#5B5FED; --accent2:#7B7FF0; --accent-glow:rgba(91,95,237,.12);
+    --green:#0BA360; --green-s:rgba(11,163,96,.1);
+    --red:#DC2626; --red-s:rgba(220,38,38,.08);
+    --sh:0 1px 3px rgba(15,21,35,.05), 0 1px 2px rgba(15,21,35,.04);
+    --font:'IBM Plex Sans Thai', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+    --r:14px;
+
+    /* ── สีเสริม + ขนาดโครงหน้า ── */
+    --al:rgba(91,95,237,.1); --alb:rgba(91,95,237,.18);
+    --purple:#7C3AED; --ps:rgba(124,58,237,.1);
+    --amber:#D97706;  --as:rgba(217,119,6,.1);
+    --teal:#0891B2;   --ts:rgba(8,145,178,.1);
+    --gs:rgba(11,163,96,.1); --rs:rgba(220,38,38,.08);
+    --r2:16px; --nav-h:64px; --sb-w:240px;
+}
+
+body.dark {
+    --bg:#08090c; --bg3:#13161e; --bg4:#1a1f2e; --white:#13161e;
+    --card:#13161e;
+    --field-bg:#0e1117;
+    --border:#1e2535; --border2:#252d3f;
+    --text:#f0f2f8; --text2:#c7ccdb; --muted:#7a8399; --muted2:#4a5168;
+    --accent-glow:rgba(91,95,237,.18);
+    --green:#10b981; --green-s:rgba(16,185,129,.12);
+    --red:#f43f5e; --red-s:rgba(244,63,94,.1);
+    --sh:0 1px 3px rgba(0,0,0,.4), 0 1px 2px rgba(0,0,0,.3);
+
+    /* ── HR module aliases (dark) ── */
+    --al:rgba(107,111,245,.12); --alb:rgba(107,111,245,.22);
+    --purple:#A78BFA; --ps:rgba(167,139,250,.12);
+    --amber:#F59E0B;  --as:rgba(245,158,11,.12);
+    --teal:#0EA5E9;   --ts:rgba(14,165,233,.12);
+    --gs:rgba(16,185,129,.12); --rs:rgba(239,68,68,.1);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body {
+    font-family:var(--font);
+    background:var(--bg);
+    color:var(--text);
+    font-size:1rem;   /* อิงราก html — ขนาดตัวอักษรตั้งได้ที่ค่าตั้งค่าทั่วไป */
+    transition:background .25s, color .25s;
+    -webkit-font-smoothing:antialiased;
+}
+a { text-decoration:none; color:inherit; }
+button { font-family:inherit; }
+
+
+/* ─── ฟอร์มพื้นฐาน — เป็นค่าตั้งต้นให้ทุกหน้า หน้าที่นิยาม scoped เองยังชนะ ─── */
+.inp{width:100%;height:38px;padding:0 .65rem;border-radius:8px;border:1px solid var(--border);
+     background:var(--field-bg);color:var(--text);font-family:var(--font);font-size:.87rem}
+.inp:focus{outline:none;border-color:var(--accent2)}
+.inp:disabled{background:var(--bg2);color:var(--muted);cursor:not-allowed}
+textarea.inp{height:auto;padding:.45rem .65rem;line-height:1.6}
+.inp-sm{height:30px;padding:0 .45rem;font-size:.8rem}
+textarea.inp-sm{height:auto;padding:.3rem .45rem}
+/* ช่องกรอกทุกชนิดต้องสูงเท่ากัน — text, number, date, select
+   ความสูงมาจาก .inp / .inp-sm ที่เดียวเท่านั้น พร้อม box-sizing:border-box
+   line-height:normal กันไม่ให้ line-box ของฟอนต์ไทยดันความสูงต่างกันตามชนิดช่อง
+   ห้ามหน้าไหนประกาศ .inp ทับหรือใส่ padding แนวตั้งเอง */
+.inp,.inp-sm{line-height:normal}
+select.inp,select.inp-sm{padding-right:.3rem}
+.lbl{display:block;font-size:.78rem;font-weight:600;color:var(--text2);margin-bottom:.3rem}
+/* ช่องกรอกในแถบเครื่องมือ กว้างตามเนื้อหา ไม่ยืดเต็มบรรทัด */
+.hdr-actions .inp,
+.card-hdr .inp,
+.filters .inp,
+.hdr-actions select.inp,
+.card-hdr select.inp{width:auto;min-width:150px;max-width:280px}
+.hdr-actions .btn,
+.card-hdr .btn{white-space:nowrap}
+.lbl-xs{display:block;font-size:.7rem;color:var(--muted);margin-bottom:.15rem}
+.chk{display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--text2)}
+.hint{font-size:.74rem;color:var(--muted);margin-top:.35rem;line-height:1.6}
+.btn-sm{padding:.32rem .65rem;font-size:.77rem}
+.btn-xs{padding:.2rem .45rem;font-size:.72rem}
+.pager{display:flex;align-items:center;justify-content:center;gap:.8rem;padding:.8rem;
+       font-size:.82rem;color:var(--muted);border-top:1px solid var(--border)}
+.tag{display:inline-block;padding:.15rem .5rem;border-radius:6px;font-size:.74rem;font-weight:600;
+     background:var(--bg2);color:var(--text2)}
+.alert-warn{margin-bottom:1rem;padding:.7rem .9rem;border-radius:8px;font-size:.85rem;
+            background:rgba(214,158,46,.12);border:1px solid rgba(214,158,46,.3);color:#8a5b00}
+/* งานที่ทำสำเร็จแล้ว เช่น ส่งให้ผู้ประเมินเรียบร้อย */
+.alert-ok{margin-bottom:1rem;padding:.7rem .9rem;border-radius:8px;font-size:.85rem;
+          background:rgba(56,161,105,.12);border:1px solid rgba(56,161,105,.3);color:#1b7a52}
+.modal-body{padding:1.1rem;overflow-y:auto}
+/* การ์ดและตารางกริดที่วางต่อกันในหน้าเดียว ต้องไม่ติดกัน
+   รวมบล็อกกระดาษของแบบฟอร์ม (.paper) ที่วางสลับกับการ์ดในหน้าเดียวกันด้วย */
+.card + .card,
+.card + .grid2,
+.card + .paper,
+.grid2 + .card,
+.grid2 + .grid2,
+.paper + .card,
+.paper + .grid2{margin-top:1rem}
+
+/* ─── ปุ่ม การ์ด หัวหน้า ─── */
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.52rem 1.15rem;border-radius:var(--r);font-family:var(--font);font-weight:600;font-size:.85rem;cursor:pointer;border:none;transition:.15s;line-height:1}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#4a4edc;transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--accent2);color:var(--accent);background:var(--al)}
+/* ตัวนับความยาวใต้ช่องข้อความ (เช่น activity ≤ 2,000 ตัวอักษร) — กฎของช่องต้องเห็นตลอด */
+.lenhint{font-size:.68rem;color:var(--muted2);text-align:right;margin-top:.1rem;line-height:1.2}
+/* ปุ่มรองสีน้ำเงินอ่อน — เด่นกว่า ghost แต่ไม่แย่งปุ่มหลัก (primary) */
+.btn-soft{background:var(--al);color:var(--accent);border:1px solid var(--accent2)}
+.btn-soft:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover{opacity:.9;transform:translateY(-1px)}
+.btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r2);overflow:visible;box-shadow:var(--sh)}
+.card>.card-hdr:first-child{border-radius:var(--r2) var(--r2) 0 0}
+.card>*:last-child{border-radius:0 0 var(--r2) var(--r2)}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.1rem;border-bottom:1px solid var(--border)}
+.card-hdr-title{font-size:.9rem;font-weight:700;color:var(--text)}
+.card-body{padding:1.1rem}
+
+.page-hdr{margin-bottom:1.4rem;display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.page-hdr h2{font-size:1.35rem;font-weight:700;color:var(--text)}
+.page-hdr p{font-size:.85rem;color:var(--muted);margin-top:.15rem}
+.hdr-actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+
+.coming-soon{display:flex;flex-direction:column;align-items:center;justify-content:center;height:60vh;gap:1rem;color:var(--muted2)}
+.coming-soon svg{width:48px;height:48px;stroke:var(--border2);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.coming-soon h3{font-size:1.1rem;font-weight:600;color:var(--text2)}
+.coming-soon p{font-size:.85rem}
+
+/* ─── ตารางกลาง (canonical = hr/work-calendar) — ใช้กับ <table class="tbl"> ทุกโมดูล ─── */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{padding:.6rem 1rem;font-size:.72rem;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);background:var(--bg);text-align:left;white-space:nowrap}
+.tbl th.tc{text-align:center}.tbl th.tr{text-align:right}
+.tbl td{padding:.65rem 1rem;border-bottom:1px solid var(--border);font-size:.88rem;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--bg)}
+.tbl .tc{text-align:center}.tbl .tr{text-align:right}
+.tbl .clickable{cursor:pointer}
+
+/*
+ * แถวแนบไฟล์ — ตัวเลือกไฟล์ · คำอธิบาย · ปุ่ม อยู่บรรทัดเดียวกันแบ่งพื้นที่กัน
+ *
+ * FilePicker ตั้ง width:100% ไว้เพื่อให้ใช้เดี่ยว ๆ ได้เต็มความกว้าง
+ * พอเอามาวางในแถวเดียวกับช่องอื่นจึงกินทั้งบรรทัดแล้วดันช่องที่เหลือตกลงไปข้างล่าง
+ * ตรงนี้จึงต้องกำหนดสัดส่วนให้ชัด แทนที่จะปล่อยให้ความกว้างเดิมเป็นตัวตัดสิน
+ */
+.upload-row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+/* เขียนคลาสซ้ำเพื่อให้ชนะ scoped style ของ FilePicker ที่ตั้ง width:100% ไว้ */
+.upload-row > .fp.fp{flex:1 1 16rem;width:auto;min-width:0}
+.upload-row > .inp.inp{flex:2 1 15rem;width:auto;min-width:0}
+.upload-row > .btn{flex:0 0 auto}
+.td-empty{text-align:center;color:var(--muted2);padding:1.5rem !important}
+.link{color:var(--accent);text-decoration:none;font-weight:600}
+.link:hover{text-decoration:underline}
+.mono{font-family:var(--font-mono)}
+.sub{font-size:.74rem;color:var(--muted);margin-top:.15rem}
+
+/* ─── Mobile: ตารางใน card ให้ scroll horizontally ─── */
+@media (max-width: 768px) {
+    .card:has(table) { overflow-x: auto !important; }
+    .card:has(table) > .card-body { overflow-x: auto; padding: 0 }
+    .tbl td, .tbl th { white-space: nowrap }
+    .tbl .td-reason, .tbl .td-name, .tbl .td-wrap { white-space: normal }
+}
+
+/* ─── มาตรฐานการบังคับกรอกข้อมูล (ใช้ทุกฟอร์มในระบบ) ───────────────
+   1. label ที่บังคับกรอก ใส่ class "req"  → เติม * สีแดงอัตโนมัติ
+   2. ขอบแดงขึ้นเมื่อ "กดบันทึกแล้วข้อมูลไม่ครบ" หรือเซิร์ฟเวอร์ตีกลับเท่านั้น
+      (class "is-invalid" ผูกกับ form.errors) — ไม่ใช้ :user-invalid ของเบราว์เซอร์
+      เพราะสถานะนั้นค้างอยู่หลังบันทึกสำเร็จและล้างค่าในช่อง ทำให้ขึ้นแดงทั้งที่ไม่มีอะไรผิด
+   3. attribute required คงไว้เพื่อการเข้าถึง (screen reader) แต่ไม่ใช้กำหนดสีเอง
+   ------------------------------------------------------------------ */
+.req::after{content:' *';color:var(--red);font-weight:700}
+
+.inp.is-invalid,
+input.is-invalid,
+select.is-invalid,
+textarea.is-invalid{border-color:var(--red) !important;background:var(--red-s)}
+
+.inp.is-invalid:focus{outline:none;box-shadow:0 0 0 3px var(--red-s)}
+
+/* ข้อความผิดพลาดใต้ช่องกรอก */
+.err{color:var(--red);font-size:.74rem;margin-top:.25rem}
+
+/* กล่องแจ้งเตือนแบบอันตราย (ใช้กับสรุปข้อผิดพลาดของฟอร์ม) */
+.alert-danger{display:flex;align-items:flex-start;gap:.5rem;background:var(--red-s);border:1px solid var(--red);
+    border-radius:10px;padding:.6rem .8rem;font-size:.84rem;color:var(--red);margin-bottom:.8rem}
+.alert-danger b{font-weight:700}
+
+/* ─── ส่วนประกอบของหน้า (modal แถบตัวกรอง ป้ายสถานะ สวิตช์) ───
+   ใช้ได้ทุกหน้า ไม่ต้องประกาศซ้ำใน scoped อีก */
+.tc{text-align:center}
+.tr{text-align:right}
+.nowrap{white-space:nowrap}
+.sep{color:var(--border2)}
+.name{font-weight:600;color:var(--text)}
+.empty{padding:2rem;text-align:center;color:var(--muted)}
+.btn-del:hover{border-color:var(--red);color:var(--red)}
+.tbl tr.off td{opacity:.55}
+
+/* แถบสรุป + ตัวกรอง เหนือตาราง */
+.ctx{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;background:var(--white);
+    border:1px solid var(--border);border-radius:var(--r2);padding:.6rem .9rem;margin-bottom:.9rem;box-shadow:var(--sh)}
+.ctx-left{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;font-size:.84rem;color:var(--text2)}
+.ctx-right{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.ctx-right .inp{width:auto;min-width:130px}
+.ctx-k{font-size:.76rem;color:var(--muted)}
+
+/* ป้ายสถานะ */
+.pill{display:inline-block;font-size:.7rem;font-weight:700;border-radius:6px;padding:.12rem .45rem}
+.pill.ok{background:var(--gs);color:var(--green)}
+.pill.off-pill{background:var(--field-bg);color:var(--muted)}
+.pill.info{background:var(--al);color:var(--accent)}
+.pill.warn{background:var(--as);color:var(--amber)}
+.pill.danger{background:var(--rs);color:var(--red)}
+.pill.purple{background:var(--ps);color:var(--purple)}
+.pill.teal{background:var(--ts);color:var(--teal)}
+
+/* สวิตช์เปิด/ปิด */
+.sw{width:38px;height:20px;border-radius:99px;border:none;background:var(--border2);position:relative;cursor:pointer;transition:.15s}
+.sw.on{background:var(--green)}
+.sw .dot{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on .dot{left:20px}
+
+/* modal ฟอร์ม */
+.modal-bg{position:fixed;inset:0;background:rgba(15,21,35,.45);display:flex;align-items:center;justify-content:center;z-index:500;padding:1rem}
+.modal{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);width:100%;max-width:560px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.1rem;border-bottom:1px solid var(--border)}
+.modal-hdr h3{font-size:1rem;font-weight:700;color:var(--text)}
+.modal .modal-body{padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem}
+.x{border:none;background:transparent;color:var(--muted);font-size:1rem;cursor:pointer}
+.modal-foot{display:flex;justify-content:flex-end;gap:.5rem;padding:.8rem 1.1rem;border-top:1px solid var(--border)}
+.fld label{display:block;font-size:.78rem;color:var(--text2);margin-bottom:.25rem;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+@media (max-width: 640px){ .grid2{grid-template-columns:1fr} }
