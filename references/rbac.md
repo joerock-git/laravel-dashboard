@@ -374,7 +374,7 @@ class DataScope
 |---|---|---|
 | `GET /user/role` → `user.role.index` | view | รายชื่อบทบาท + ตาราง checkbox module × action |
 | `POST /user/role` → `user.role.store` | create | สร้างบทบาท (`name` snake_case · `is_system = false`) แล้ว redirect `?role=<id>` |
-| `PUT /user/role/{role}` → `user.role.update` | update | `syncPermissions()` + ชื่อ/คำอธิบาย · ห้ามแก้ `admin` (422) |
+| `PUT /user/role/{role}` → `user.role.update` | update | `syncPermissions()` + ชื่อ/คำอธิบาย · ห้ามแก้ `admin` (ตอบ flash `error`) |
 | `DELETE /user/role/{role}` → `user.role.destroy` | delete | ลบได้เฉพาะบทบาทที่ไม่ใช่ `is_system` และไม่มีผู้ใช้ |
 
 - แถวของตาราง = `ModuleRegistry::all()` จัดกลุ่มตาม `GROUPS` ใน `brand.js` · คอลัมน์ = `ModuleRegistry::ACTIONS`
@@ -384,3 +384,26 @@ class DataScope
 - ปุ่มและช่องแก้ไขผูก `can('user', 'create' | 'update' | 'delete')` — ตรงกับ action ของ route ด้านบน
 - บันทึก/สร้าง/ลบ ล้าง cache ของ spatie (`forgetCachedPermissions`) และเขียน `Auditor::log('user.<action>', $role, ...)`
 - บทบาทที่สร้างจากหน้าจอไม่อยู่ใน `GLOBAL_ROLES` ของ DataScope — เห็นข้อมูลเฉพาะหน่วยงานตน
+
+## 10. หน้าผู้ใช้งาน — มอบหมายบทบาท (`UserController` + `Pages/User/Index.vue`)
+
+ต้นแบบจาก la_dashboard — มากับ `assets/laravel/` ใช้ตามนั้น ไม่ต้องเขียนใหม่
+หน้า "บทบาทและสิทธิ์" (ข้อ 9) ตั้งว่าบทบาทไหนทำอะไรได้ · หน้านี้ตั้งว่าใครมีบทบาทไหน
+
+| route (ใน group `module:user`) | action | ทำอะไร |
+|---|---|---|
+| `GET /user` → `user.index` | view | รายชื่อผู้ใช้ + บทบาท · กรองด้วยคำค้นและบทบาท |
+| `POST /user` → `user.store` | create | เพิ่มบัญชี + `syncRoles()` |
+| `PUT /user/{user}` → `user.update` | update | แก้บัญชี + `syncRoles()` · รหัสผ่านเว้นว่าง = คงเดิม |
+| `DELETE /user/{user}` → `user.destroy` | delete | ลบบัญชี |
+
+- route ของผู้ใช้ประกาศหลัง group `role` และมี `->whereNumber('user')` กัน `/user/role` ไปชน `{user}`
+- ฟอร์มเป็น modal ในหน้า Index: ชื่อผู้ใช้ · อีเมล · ชื่อ · หน่วยงาน (`SearchSelect`) · รหัสผ่าน + ยืนยัน · checkbox บทบาท
+  เลือกได้หลายบทบาท สิทธิ์รวมกัน (`getAllPermissions()`) · แสดง `display_name` และ `description` ของบทบาท
+- บัญชีผู้ใช้เป็นข้อมูลระดับระบบ ไม่ผ่าน DataScope (มีคอมเมนต์ใน controller)
+- กฎที่เซิร์ฟเวอร์ตรวจ (ฝั่ง Vue ซ่อน/ล็อกให้ตรงกัน แต่ไม่ใช่ตัวกัน):
+  - ผู้ที่ไม่ใช่ admin ให้บทบาท `admin` ไม่ได้ → error ใต้ช่องบทบาท — กันคนที่มี `user.update` ตั้งตัวเองเป็น admin
+  - ผู้ที่ไม่ใช่ admin แก้/ลบบัญชีของ admin ไม่ได้ → flash `error`
+  - ถอดบทบาท admin ของตัวเอง · ลบบัญชีตัวเอง · ทำให้ไม่เหลือ admin สักคน → flash `error`
+- เขียน `Auditor::log('user.<action>', $user, ...)` พร้อมบทบาทก่อน/หลัง (ไม่บันทึกรหัสผ่าน)
+- ผู้ใช้ที่ไม่มีบทบาทเลย ล็อกอินได้แต่เห็นแค่หน้าแรก กล่องข้อความ และโปรไฟล์

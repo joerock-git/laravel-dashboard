@@ -57,7 +57,7 @@ Route::middleware('auth')->group(function () {
         });
 
     Route::middleware('module:user')->prefix('user')->name('user.')->group(function () {
-        Route::get('/', [UserController::class, 'index'])->name('index');
+        Route::get('/', [UserController::class, 'index'])->name('index');      // user.view
 
         // บทบาทและตารางสิทธิ์ — ติ๊กสิทธิ์จากหน้าจอได้โดยไม่ต้องแก้โปรแกรม
         Route::prefix('role')->name('role.')->controller(RoleController::class)->group(function () {
@@ -66,5 +66,10 @@ Route::middleware('auth')->group(function () {
             Route::put('/{role}', 'update')->name('update');      // user.update
             Route::delete('/{role}', 'destroy')->name('destroy'); // user.delete
         });
+
+        // บัญชีผู้ใช้ + มอบหมายบทบาท — ประกาศหลัง group role และจำกัด {user} เป็นตัวเลข ไม่ให้ชนกับ /role
+        Route::post('/', [UserController::class, 'store'])->name('store');                              // user.create
+        Route::put('/{user}', [UserController::class, 'update'])->name('update')->whereNumber('user');    // user.update
+        Route::delete('/{user}', [UserController::class, 'destroy'])->name('destroy')->whereNumber('user'); // user.delete
     });
 });

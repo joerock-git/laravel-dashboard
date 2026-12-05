@@ -59,7 +59,10 @@ class RoleController extends Controller
     public function update(Request $request, Role $role)
     {
         // admin ผ่านทุกสิทธิ์อยู่แล้ว (isAdmin) — ติ๊กออกก็ไม่มีผล จึงไม่ให้แก้ กันเข้าใจผิด
-        abort_if($role->name === User::ROLE_ADMIN, 422, 'สิทธิ์ของผู้ดูแลระบบแก้ไขไม่ได้');
+        // ปฏิเสธด้วย flash error (Toast) — abort(422) ไม่ถูกแปลงเป็นหน้า Error ผู้ใช้จะเห็นหน้าขาว
+        if ($role->name === User::ROLE_ADMIN) {
+            return back()->with('error', 'สิทธิ์ของผู้ดูแลระบบแก้ไขไม่ได้');
+        }
 
         $data = $request->validate([
             'display_name'  => ['required', 'string', 'max:255'],

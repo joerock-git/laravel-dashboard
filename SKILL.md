@@ -21,12 +21,14 @@ description: Build or extend a modular admin dashboard on Laravel 12 + Vue 3 + I
 4. **admin ผ่านทุกอย่าง** — PHP เช็ก `isAdmin()` · Vue ได้ `modulePermissions = null`
 5. **ผู้ดูแลตั้งสิทธิ์เองจากหน้าจอ** — เมนู "บทบาทและสิทธิ์" (`/user/role`) เป็นตาราง checkbox module × action
    สร้าง/แก้/ลบบทบาทได้ไม่ต้องแก้โปรแกรม · `MATRIX` ใน seeder เป็นแค่ค่าตั้งต้น (ดู rbac.md ข้อ 5 และ 9)
+   มอบหมายบทบาทให้ผู้ใช้ที่เมนู "ผู้ใช้งาน" (`/user`) — เพิ่ม/แก้บัญชีพร้อม checkbox บทบาท เลือกได้หลายบทบาท (ดู rbac.md ข้อ 10)
 
 ## เลือกงาน
 
 - **เริ่มโปรเจกต์ใหม่** → ทำ "ตั้งโปรเจกต์ใหม่" ด้านล่าง
 - **เพิ่ม module** → ทำ "Checklist: เพิ่ม module" ต้นแบบคือ module `purchase_order` (ดู [references/module-template.md](references/module-template.md))
 - **ตั้งสิทธิ์ให้บทบาท** → ใช้หน้า "บทบาทและสิทธิ์" ในระบบ (ค่าตั้งต้นของบทบาทมาตรฐานแก้ที่ `MATRIX`)
+- **มอบหมายบทบาทให้ผู้ใช้** → ใช้หน้า "ผู้ใช้งาน" ในระบบ (ดู rbac.md ข้อ 10)
 - **เขียน/แก้หน้า Vue** → ใช้ class, component และ "กติกาหน้าจอ" จาก [references/ui-classes.md](references/ui-classes.md)
 
 ในโปรเจกต์ที่มีอยู่แล้ว ให้อ่าน `ModuleRegistry.php`, `CheckModulePermission.php` และ group ใน `routes/web.php` ก่อน
@@ -113,7 +115,9 @@ php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvid
    · ข้อมูลผูกหน่วยงาน → มีคอลัมน์ `department_id` และเพิ่มเมธอดใน `DataScope` · ข้อมูลกลาง → ไม่ต้องมี แต่เขียนคอมเมนต์ใน controller
    · ข้อมูลตัวอย่าง (ถ้ามี) ใส่ใน `DatabaseSeeder`
 3. เพิ่ม entry ใน `ModuleRegistry::all()` (key, label, color, route, desc, icon, group, in_home)
-   · ไอคอนใหม่เพิ่มใน `ICON` (path ของ SVG แบบ stroke)
+   · ไอคอนใหม่เพิ่มใน `ICON` ของ `ModuleRegistry.php` (path ของ SVG แบบ stroke)
+   · ไอคอนมี 2 ชุด ต้องเพิ่มให้ครบ: `ICON` (registry) ใช้กับการ์ดหน้าแรก และรายการโมดูลในเมนูข้างตอนอยู่นอกโมดูล
+     · `ICO` ใน `AppLayout.vue` ใช้กับเมนูย่อยตอนอยู่ในโมดูล (ข้อ 9) — ใช้ path เดียวกันได้ ภาพจะได้ตรงกัน
 4. เพิ่มบทบาทที่ได้สิทธิ์ใน `MATRIX` ของ `DefaultRolesSeeder` แล้วรัน `php artisan db:seed --class=DefaultRolesSeeder`
    (สร้างสิทธิ์ของ module ใหม่ · บทบาทเดิมได้เพิ่มเฉพาะสิทธิ์ใหม่ ไม่ทับที่ติ๊กไว้ในหน้าบทบาทและสิทธิ์)
    · แถวของ module ใหม่ขึ้นในหน้า "บทบาทและสิทธิ์" เอง ไม่ต้องแก้หน้านั้น
@@ -129,6 +133,7 @@ php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvid
 8. หน้า Vue: คัดลอก `resources/js/Pages/PurchaseOrder/Index.vue` เป็น `resources/js/Pages/<Module>/Index.vue` แล้วปรับ
    ครอบด้วย `<AppLayout>` · ทุกปุ่มมี `v-if="can('<key>','<action>')"` · URL ผ่าน `route()` ของ Ziggy เท่านั้น
 9. เพิ่มเมนูใน `modules` ของ `AppLayout.vue` ด้วย key เดียวกับ registry · ถ้ามีหน้า error ให้เพิ่มใน `SECTIONS` ของ `Error.vue`
+   · `icon` ของเมนูและรายการย่อยมาจาก `ICO` ใน `AppLayout.vue` ไม่ใช่ `ICON` ของ registry — ไอคอนใหม่ให้เพิ่มใน `ICO` ด้วย (ดูข้อ 3)
 10. ตรวจ: `php artisan migrate` · `npm run build` ผ่าน · `php artisan route:list --name=<key>` ครบ
     · ล็อกอินทุกบทบาท → ผู้มีสิทธิ์เปิดได้ 200 · ผู้ไม่มีสิทธิ์ เมนูหายและเข้า URL ตรง ๆ ได้ 403
     · route `POST /login` จำกัด 10 ครั้งต่อนาที (`throttle:10,1`) — ทดสอบหลายบทบาทติดกันแล้วได้ 429 ให้รอ 1 นาทีแล้วทำต่อ ห้ามแก้ throttle
