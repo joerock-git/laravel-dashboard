@@ -55,8 +55,8 @@
 
 | class | ใช้ |
 |---|---|
-| `.lbl` (+ `.req` = ช่องบังคับ มี * แดง) · `.lbl-xs` | ป้ายชื่อช่อง |
-| `.inp` `.inp-sm` (input/select/textarea) | ช่องกรอก ความสูงเท่ากันทุกชนิด |
+| `.lbl` (+ `.req` = ช่องบังคับ มี * แดง) · `.lbl-xs` | ป้ายชื่อช่อง — ใช้ `<label class="lbl req">` แบบเดียวทุกหน้า |
+| `.inp` `.inp-sm` (input/textarea) | ช่องกรอก ความสูงเท่ากันทุกชนิด · ตัวเลือก/วันที่/เวลา ใช้ component ด้านล่าง ไม่ใช้ `.inp` กับ `<select>` |
 | `.is-invalid` + `.err` | ขอบแดง + ข้อความ error (ผูกกับ `form.errors`) |
 | `.hint` `.lenhint` | คำอธิบายใต้ช่อง · ตัวนับความยาว |
 | `.chk` | checkbox + ข้อความ |
@@ -69,7 +69,13 @@
 <div v-if="show" class="modal-bg">
   <div class="modal">
     <div class="modal-hdr"><h3>หัวข้อ</h3><button class="x" @click="show = false">✕</button></div>
-    <div class="modal-body"> ...ช่องกรอก... </div>
+    <div class="modal-body">
+      <div>
+        <label class="lbl req">ชื่อช่อง</label>
+        <input v-model="form.title" class="inp" :class="{ 'is-invalid': form.errors.title }">
+        <div v-if="form.errors.title" class="err">{{ form.errors.title }}</div>
+      </div>
+    </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" @click="show = false">ยกเลิก</button>
       <button class="btn btn-primary" :disabled="form.processing" @click="submit">บันทึก</button>
@@ -93,8 +99,9 @@
 | component | ใช้ |
 |---|---|
 | `AlertNote` (`kind="warn|info|ok|danger"`) | กล่องหมายเหตุบนหน้า |
-| `SearchSelect` (`v-model`, `:options="[{value,label,hint}]"`) | dropdown ค้นหาได้ |
-| `DatePicker` (`v-model` = 'YYYY-MM-DD', แสดง พ.ศ.) | เลือกวันที่ |
+| `SearchSelect` (`v-model`, `:options="[{value,label,hint}]"`, `placeholder`, `:invalid`) | **dropdown ทุกตัว** ทั้งในฟอร์มและตัวกรอง — ค้นหาได้ · ตัวกรอง "ทั้งหมด" ใช้ `placeholder` + ค่า `null` (ปุ่มล้างคืน `null`) · ใน `.hdr-actions` / `.ctx-right` กว้าง 180px เอง |
+| `DatePicker` (`v-model` = 'YYYY-MM-DD', แสดง พ.ศ.) | เลือกวันที่ · ในฟอร์มกว้างเต็มช่อง · ใน `.hdr-actions` / `.ctx-right` กว้าง 150px เอง (app.css) ไม่ต้องเขียน style เพิ่ม |
+| `TimePicker` (`v-model` = 'HH:MM', 24 ชั่วโมง, `:step` นาที, `:min-hour` `:max-hour`, `:error`) | เลือกเวลา หน้าตาชุดเดียวกับ DatePicker · ใน `.hdr-actions` / `.ctx-right` กว้าง 120px เอง |
 | `FilePicker` (`v-model`, `multiple`, `accept`) | เลือกไฟล์ |
 | `HScrollTable` | ห่อตารางกว้าง |
 | `Toast` / `CustomConfirmDialog` | วางไว้ใน AppLayout แล้ว ไม่ต้องใส่เอง |
@@ -114,3 +121,24 @@
 
 เฉพาะสิ่งที่มีหน้าเดียวใช้ ถ้าเริ่มเขียนซ้ำในหน้าที่สอง ให้ย้ายขึ้น `app.css` ส่วน "ส่วนประกอบของหน้า"
 ห้ามประกาศ `.inp` `.btn` `.card` `.tbl` ทับใน scoped
+
+## กติกาหน้าจอ (มาจาก la_dashboard `docs/ui-check.md`)
+
+1. **กดปุ่มแล้วต้องเห็นผลบนจอทุกกรณี** — ห้ามมีทางที่กดแล้วเงียบ
+2. **กรอกไม่ครบ/ผิดรูปแบบ/ผิดกฎของช่อง** → แสดงที่ช่อง: ขอบแดง + ข้อความใต้ช่อง ห้ามใช้ toast
+   · `.inp` ผูก `:class="{ 'is-invalid': form.errors.x }"` · `DatePicker` / `TimePicker` ผูก `:error` · `SearchSelect` ผูก `:invalid`
+   · ตามด้วย `<div v-if="form.errors.x" class="err">` ทุกช่องที่ส่งไปเซิร์ฟเวอร์
+3. **ผลของการกระทำ** (สำเร็จ / ไม่สำเร็จเพราะสถานะของข้อมูล) → toast จาก flash `success` / `error`
+   กรณีไม่สำเร็จ modal ต้องเปิดค้างให้แก้ต่อ:
+   ```js
+   const page = usePage();
+   function closeIfOk() { if (! page.props.flash?.error) showForm.value = false; }
+   form.post(route('<key>.store'), { preserveScroll: true, onSuccess: closeIfOk });
+   ```
+4. **ตาข่ายกลาง** — `Toast.vue` แจ้ง "บันทึกไม่สำเร็จ" เองเมื่อเซิร์ฟเวอร์ตอบ 422 แต่ไม่มีช่องไหนบนจอแสดง error
+   ไม่ใช่ข้ออ้างให้ไม่ผูกช่องตามข้อ 2
+5. **ช่องเลือก** — dropdown → `SearchSelect` · วันที่ → `DatePicker` · เวลา → `TimePicker`
+   ห้าม `<select>` `<input type="date">` `<input type="time">` ของเบราว์เซอร์
+6. ห้าม `display:flex` บน `<td>` (แถวตารางแตก) — ใช้ `.nowrap` + ระยะห่างระหว่างปุ่ม
+7. ตารางกว้างครอบด้วย `HScrollTable` ไม่ดันทั้งหน้า
+8. หลังแก้หน้าจอ ตรวจบนเบราว์เซอร์จริงเสมอ: กดทุกปุ่ม → มี toast หรือขอบแดง · ไม่มี error ใน console · เปิดภาพหน้าจอดูว่าตาราง/modal ไม่เพี้ยน

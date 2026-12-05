@@ -1,7 +1,8 @@
 <script setup>
-import { Head, router, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import SearchSelect from '@/Components/SearchSelect.vue';
 import { usePermission } from '@/composables/usePermission';
 import { useConfirmDialog } from '@/composables/useConfirmDialog';
 import { requireFields } from '@/utils/form';
@@ -18,7 +19,11 @@ const { confirmDelete, confirmWarning } = useConfirmDialog();
 
 // ─── ตัวกรอง ──────────────────────────────────────────────────
 const q      = ref(props.filters?.q ?? '');
-const status = ref(props.filters?.status ?? '');
+const status = ref(props.filters?.status || null);
+const STATUS_OPTIONS = [
+    { value: 'draft',    label: 'รออนุมัติ' },
+    { value: 'approved', label: 'อนุมัติแล้ว' },
+];
 
 let timer = null;
 watch([q, status], () => {
@@ -50,9 +55,13 @@ function openEdit(o) {
     showForm.value = true;
 }
 
+// ไม่สำเร็จ (flash error) → modal เปิดค้างให้แก้ต่อ
+const page = usePage();
+function closeIfOk() { if (! page.props.flash?.error) showForm.value = false; }
+
 function submit() {
     if (! requireFields(form, { title: 'ชื่อรายการ', amount: 'จำนวนเงิน' })) return;
-    const opts = { preserveScroll: true, onSuccess: () => { showForm.value = false; } };
+    const opts = { preserveScroll: true, onSuccess: closeIfOk };
     editing.value
         ? form.put(route('purchase_order.update', editing.value.id), opts)
         : form.post(route('purchase_order.store'), opts);
@@ -92,11 +101,7 @@ async function destroy(o) {
                 <span class="ctx-k">อนุมัติแล้ว</span><b>{{ summary.approved }}</b>
             </div>
             <div class="ctx-right">
-                <select v-model="status" class="inp">
-                    <option value="">ทุกสถานะ</option>
-                    <option value="draft">รออนุมัติ</option>
-                    <option value="approved">อนุมัติแล้ว</option>
-                </select>
+                <SearchSelect v-model="status" :options="STATUS_OPTIONS" placeholder="ทุกสถานะ" />
                 <input v-model="q" class="inp" placeholder="ค้นหารายการ">
             </div>
         </div>
@@ -143,13 +148,13 @@ async function destroy(o) {
                     <button class="x" @click="showForm = false">✕</button>
                 </div>
                 <div class="modal-body">
-                    <div class="fld">
-                        <label class="req">ชื่อรายการ</label>
+                    <div>
+                        <label class="lbl req">ชื่อรายการ</label>
                         <input v-model="form.title" class="inp" :class="{ 'is-invalid': form.errors.title }">
                         <div v-if="form.errors.title" class="err">{{ form.errors.title }}</div>
                     </div>
-                    <div class="fld">
-                        <label class="req">จำนวนเงิน (บาท)</label>
+                    <div>
+                        <label class="lbl req">จำนวนเงิน (บาท)</label>
                         <input v-model="form.amount" type="number" min="0" step="0.01" class="inp" :class="{ 'is-invalid': form.errors.amount }">
                         <div v-if="form.errors.amount" class="err">{{ form.errors.amount }}</div>
                     </div>

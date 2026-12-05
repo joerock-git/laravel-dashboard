@@ -118,6 +118,13 @@ class PurchaseOrderController extends Controller
 }
 ```
 
+ปฏิเสธการทำงานในฝั่ง controller:
+- ไม่มีสิทธิ์ในแถวนั้น (DataScope) → `abort(403)` — ได้หน้า Error ของระบบ
+- ช่องกรอกผิดหรือผิดกฎ (ซ้อน เกินจำนวน ฯลฯ) → `$request->validate()` หรือ `throw ValidationException::withMessages(['<ช่อง>' => '...'])` — ข้อความขึ้นใต้ช่องในฟอร์ม
+- สถานะของข้อมูลไม่ให้ทำ (อนุมัติไปแล้ว ปิดงวดแล้ว ล็อกแล้ว ฯลฯ) → `return back()->with('error', '...');` — Toast แสดงเอง
+  ฝั่ง Vue ปิด modal ด้วย `onSuccess: closeIfOk` ให้ modal เปิดค้างเมื่อมี flash error (ดู ui-classes.md "กติกาหน้าจอ" ข้อ 3)
+- ห้ามใช้ `abort(422)` หรือรหัสอื่นนอก 403/404/419/503/500 — `bootstrap/app.php` ไม่แปลงเป็นหน้า Error ผู้ใช้จะเห็นหน้าขาวของ Laravel
+
 ## 5. หน้า Vue (`resources/js/Pages/PurchaseOrder/Index.vue`)
 
 คัดลอก `resources/js/Pages/PurchaseOrder/Index.vue` (มากับ `assets/laravel/` ทำตามแม่แบบนี้ครบ) แล้วแก้:
@@ -174,6 +181,9 @@ class PurchaseOrderController extends Controller
 - ตัวกรอง: `router.get(route('<key>.index'), { q }, { preserveState: true, replace: true })` หน่วง 300ms
 - ลบ/อนุมัติ: `router.delete(route(...), { preserveScroll: true })`
 - ข้อความสำเร็จมาจาก `back()->with('success')` → Toast แสดงเอง ไม่ต้องเขียนเพิ่ม
+- ปิด modal หลังบันทึกด้วย `onSuccess: closeIfOk` ไม่ใช่ปิดทุกครั้ง
+- dropdown ใช้ `SearchSelect` · วันที่ `DatePicker` · เวลา `TimePicker` — ห้าม `<select>` / `type="date"` / `type="time"`
+- กติกาหน้าจอทั้งหมดอยู่ใน [ui-classes.md](ui-classes.md) หัวข้อ "กติกาหน้าจอ"
 
 ## 6. เมนู (`AppLayout.vue` → array `modules`)
 

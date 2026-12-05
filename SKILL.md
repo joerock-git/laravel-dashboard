@@ -27,7 +27,7 @@ description: Build or extend a modular admin dashboard on Laravel 12 + Vue 3 + I
 - **เริ่มโปรเจกต์ใหม่** → ทำ "ตั้งโปรเจกต์ใหม่" ด้านล่าง
 - **เพิ่ม module** → ทำ "Checklist: เพิ่ม module" ต้นแบบคือ module `purchase_order` (ดู [references/module-template.md](references/module-template.md))
 - **ตั้งสิทธิ์ให้บทบาท** → ใช้หน้า "บทบาทและสิทธิ์" ในระบบ (ค่าตั้งต้นของบทบาทมาตรฐานแก้ที่ `MATRIX`)
-- **เขียน/แก้หน้า Vue** → ใช้ class และ component จาก [references/ui-classes.md](references/ui-classes.md)
+- **เขียน/แก้หน้า Vue** → ใช้ class, component และ "กติกาหน้าจอ" จาก [references/ui-classes.md](references/ui-classes.md)
 
 ในโปรเจกต์ที่มีอยู่แล้ว ให้อ่าน `ModuleRegistry.php`, `CheckModulePermission.php` และ group ใน `routes/web.php` ก่อน
 ถ้าโปรเจกต์ทำต่างจาก skill นี้ ให้ยึดโปรเจกต์
@@ -37,12 +37,13 @@ description: Build or extend a modular admin dashboard on Laravel 12 + Vue 3 + I
 `assets/laravel/` คือชุดไฟล์ที่วางทับโปรเจกต์ Laravel ใหม่ได้ทันที (โครงโฟลเดอร์เดียวกับ root ของโปรเจกต์)
 มีครบทั้งหน้าตา RBAC login กล่องข้อความ โปรไฟล์ ผู้ใช้/บทบาท และ module ตัวอย่าง `purchase_order`
 ห้ามเขียนไฟล์เหล่านี้ใหม่ — คัดลอกแล้วปรับเฉพาะส่วนที่บอกไว้
+assets ทดสอบกับ Inertia 3 · Ziggy 2 · spatie/laravel-permission 6 — คำสั่งด้านล่างล็อก major version ไว้ ห้ามเอาออก
 
 ```powershell
 composer create-project laravel/laravel <project> "^12.0"
 cd <project>
-composer require inertiajs/inertia-laravel tightenco/ziggy spatie/laravel-permission
-npm i vue @inertiajs/vue3 @vitejs/plugin-vue
+composer require "inertiajs/inertia-laravel:^3" "tightenco/ziggy:^2" "spatie/laravel-permission:^6"
+npm i "vue@^3" "@inertiajs/vue3@^3" "@vitejs/plugin-vue@^6"
 npm uninstall tailwindcss @tailwindcss/vite
 php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvider"
 ```
@@ -59,7 +60,10 @@ php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvid
    ```
 3. ลบ `resources/views/welcome.blade.php` · ตั้ง `APP_NAME` ใน `.env`
    และให้มี `VITE_APP_NAME="${APP_NAME}"` (Laravel ใหม่มีอยู่แล้ว ห้ามใส่ซ้ำ)
-   · ตั้ง `APP_TIMEZONE=Asia/Bangkok` ใน `.env` (ค่าเริ่มต้นเป็น UTC เวลาที่บันทึกจะช้ากว่าไทย 7 ชั่วโมง)
+   · ตั้งเขตเวลาไทย (ค่าเริ่มต้นเป็น UTC เวลาที่บันทึกจะช้ากว่าไทย 7 ชั่วโมง) — ต้องทำ 2 จุด:
+     ใส่ `APP_TIMEZONE=Asia/Bangkok` ใน `.env`
+     และแก้ `config/app.php` บรรทัด `'timezone' => 'UTC',` เป็น `'timezone' => env('APP_TIMEZONE', 'UTC'),`
+     (Laravel 12 เขียน `'UTC'` ไว้ตายตัว ตั้งแค่ใน `.env` จะไม่มีผล)
 4. แก้ `resources/js/brand.js` — ชื่อระบบ หน่วยงาน โลโก้ กลุ่มโมดูล
    · assets มีโลโก้ชั่วคราว `public/images/logo.svg` — มีโลโก้จริงให้วางใน `public/images/` แล้วแก้ `BRAND.logo` ให้ชี้ไฟล์นั้น
    สีแผงซ้ายหน้า login อยู่ใน `<style scoped>` ของ `Pages/Auth/Login.vue` และ `Components/AuthShell.vue`
@@ -80,7 +84,16 @@ php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvid
    - `app/Http/Controllers/DashboardController.php` + `resources/js/Pages/Dashboard/Index.vue` — ตัวเลขแดชบอร์ดมาจากใบสั่งซื้อ
      ให้เปลี่ยนไปใช้ข้อมูลของ module ใหม่ (ถ้ายังไม่มี ให้ส่ง `stats` ว่างและเอาการ์ดออก)
 
-   ตรวจว่าลบครบ: ค้นคำ `purchase` และ `PurchaseOrder` ใน `app` `database` `routes` `resources/js` ต้องไม่เหลือ
+   ตรวจว่าลบครบ: ค้นคำ `purchase` (ไม่สนตัวพิมพ์ จึงครอบคลุม `PurchaseOrder`) ใน `app` `database` `routes` `resources/js` ต้องไม่เหลือ
+   — ข้ามไฟล์ `*.sqlite` เพราะฐานข้อมูลเก่ายังมีข้อความค้าง ไม่ใช่โค้ดที่ลืมลบ
+   ```powershell
+   Get-ChildItem app, database, routes, resources\js -Recurse -File -Exclude *.sqlite | Select-String -Pattern 'purchase'
+   ```
+   จากนั้นสร้างฐานข้อมูลและ build ใหม่ แล้วล็อกอิน `admin` เปิด `/home` อีกครั้ง (ข้อ 5–6 ทำไว้ตอนยังมี `purchase_order`)
+   ```powershell
+   php artisan migrate:fresh --seed
+   npm run build
+   ```
 8. บทบาทตัวอย่าง (`viewer` `staff`) ไม่ตรงกับระบบ → เปลี่ยนให้ครบ 4 จุดพร้อมกัน:
    `ROLES` และ `MATRIX` ใน `DefaultRolesSeeder` · ผู้ใช้ทดสอบและ `assignRole` ใน `DatabaseSeeder`
    · `GLOBAL_ROLES` ใน `DataScope` (บทบาทที่เห็นข้อมูลทุกหน่วยงาน — ใส่ชื่อที่ไม่มีอยู่จริงจะไม่ error แต่ไม่มีผล)
@@ -113,6 +126,7 @@ php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvid
 9. เพิ่มเมนูใน `modules` ของ `AppLayout.vue` ด้วย key เดียวกับ registry · ถ้ามีหน้า error ให้เพิ่มใน `SECTIONS` ของ `Error.vue`
 10. ตรวจ: `php artisan migrate` · `npm run build` ผ่าน · `php artisan route:list --name=<key>` ครบ
     · ล็อกอินทุกบทบาท → ผู้มีสิทธิ์เปิดได้ 200 · ผู้ไม่มีสิทธิ์ เมนูหายและเข้า URL ตรง ๆ ได้ 403
+    · route `POST /login` จำกัด 10 ครั้งต่อนาที (`throttle:10,1`) — ทดสอบหลายบทบาทติดกันแล้วได้ 429 ให้รอ 1 นาทีแล้วทำต่อ ห้ามแก้ throttle
 
 ## กฎเหล็ก
 
@@ -124,6 +138,8 @@ php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvid
 - ห้ามเช็กสิทธิ์แค่ฝั่ง Vue · ห้าม query ข้อมูลรายหน่วยงานโดยไม่ผ่าน DataScope
 - งานช้า (อีเมล, ไฟล์ใหญ่) ทำเป็น Job (`ShouldQueue`)
 - **หน้าตา**: ใช้ `app.css` + component ใน assets เท่านั้น ไม่ใช้ Tailwind หรือ UI library อื่น
+  · ช่องเลือกทุกตัวใช้ component ของ assets: dropdown → `SearchSelect` (ค้นหาได้) · วันที่ → `DatePicker` · เวลา → `TimePicker` (24 ชั่วโมง)
+    ห้ามใช้ `<select>` `<input type="date">` `<input type="time">` ของเบราว์เซอร์ (ค้นหาไม่ได้ · แสดง ค.ศ. / AM-PM ตามภาษาเครื่อง)
   · สีมาจากตัวแปร (`var(--accent)`) เท่านั้น · ห้ามประกาศ `.inp` `.btn` `.card` `.tbl` ทับใน scoped
   · class ที่ใช้หน้าเดียวเขียนใน `<style scoped>` ได้ ใช้ซ้ำหน้าที่สองให้ย้ายขึ้น `app.css`
 - ข้อความบนหน้าจอเป็นภาษาไทย สั้น: ชื่อหน้า ปุ่ม สถานะ ไม่อธิบายระบบภายใน
