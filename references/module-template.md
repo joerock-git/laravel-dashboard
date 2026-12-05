@@ -20,7 +20,9 @@ Schema::create('purchase_orders', function (Blueprint $t) {
 
 model: `app/Models/PurchaseOrder.php` (`$fillable`, `$casts`, `department()`)
 
-**คอลัมน์วันที่** (`$t->date(...)` + cast `'date'`) — Eloquent บันทึกเป็น `Y-m-d 00:00:00` บน SQLite (ฐานข้อมูลเริ่มต้น)
+**คอลัมน์วันที่** (`$t->date(...)` + cast `'date:Y-m-d'`) — ห้ามใช้ cast `'date'` เฉย ๆ: ส่งไป Vue เป็นเวลา UTC
+(`APP_TIMEZONE=Asia/Bangkok` → `2026-12-04T17:00:00Z` แทน `2026-12-05`) `fmtDate` ไม่แปลงเขตเวลา จอจึงแสดงวันก่อนหน้า
+Eloquent บันทึกเป็น `Y-m-d 00:00:00` บน SQLite (ฐานข้อมูลเริ่มต้น)
 การเทียบกับสตริง `'Y-m-d'` ด้วย `where` / `whereBetween` จึงผิดแบบเงียบ (วันสุดท้ายของช่วงหลุด · ช่วงที่ชนกันพอดีถูกนับว่าซ้อน)
 ให้เทียบด้วย `whereDate()` ทุกครั้ง — ใช้ได้ทั้ง SQLite และ MySQL:
 
