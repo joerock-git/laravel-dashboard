@@ -7,6 +7,7 @@
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import HScrollTable from '@/Components/HScrollTable.vue';
 import { usePermission } from '@/composables/usePermission';
 import { useConfirmDialog } from '@/composables/useConfirmDialog';
 import { requireFields } from '@/utils/form';
@@ -199,7 +200,7 @@ async function destroy(role) {
                     <div class="alert-ok">ผู้ดูแลระบบได้ทุกสิทธิ์</div>
                 </div>
 
-                <div class="matrix">
+                <HScrollTable class="matrix">
                     <table class="tbl">
                         <thead>
                             <tr>
@@ -225,7 +226,7 @@ async function destroy(role) {
                             </template>
                         </tbody>
                     </table>
-                </div>
+                </HScrollTable>
 
                 <div class="card-body foot">
                     เลือก {{ selectedCount }} จาก {{ modules.length * actions.length }} สิทธิ์
@@ -236,7 +237,8 @@ async function destroy(role) {
 </template>
 
 <style scoped>
-.role-layout{display:grid;grid-template-columns:260px 1fr;gap:1rem;align-items:start}
+/* minmax(0,1fr) — ไม่ให้ตารางสิทธิ์ดันคอลัมน์จนทั้งหน้าเลื่อนแนวนอน (ตารางเลื่อนเองใน HScrollTable) */
+.role-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:1rem;align-items:start}
 .role-layout > .card + .card{margin-top:0}
 .rlist{display:flex;flex-direction:column}
 .ritem{text-align:left;padding:.7rem 1rem;background:none;border:none;border-bottom:1px solid var(--border);cursor:pointer;font-family:var(--font);width:100%;color:var(--text)}
@@ -245,7 +247,6 @@ async function destroy(role) {
 .rn{font-size:.88rem;font-weight:700;display:flex;align-items:center;gap:.35rem}
 .meta{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;border-bottom:1px solid var(--border)}
 .span2{grid-column:1 / -1}
-.matrix{overflow-x:auto}
 .matrix input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
 .matrix input[type=checkbox]:disabled{cursor:not-allowed}
 .col-btn{border:none;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:0}
@@ -253,5 +254,5 @@ async function destroy(role) {
 .col-btn:disabled{cursor:default}
 .grp td{background:var(--bg);font-size:.72rem;font-weight:700;color:var(--muted2);letter-spacing:.05em}
 .foot{font-size:.78rem;color:var(--muted);border-top:1px solid var(--border)}
-@media(max-width:900px){.role-layout{grid-template-columns:1fr}.meta{grid-template-columns:1fr}}
+@media(max-width:900px){.role-layout{grid-template-columns:minmax(0,1fr)}.meta{grid-template-columns:1fr}}
 </style>

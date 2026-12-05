@@ -100,7 +100,7 @@
 |---|---|
 | `AlertNote` (`kind="warn|info|ok|danger"`) | กล่องหมายเหตุบนหน้า |
 | `SearchSelect` (`v-model`, `:options="[{value,label,hint}]"`, `placeholder`, `:invalid`) | **dropdown ทุกตัว** ทั้งในฟอร์มและตัวกรอง — ค้นหาได้ · ตัวกรอง "ทั้งหมด" ใช้ `placeholder` + ค่า `null` (ปุ่มล้างคืน `null`) · ใน `.hdr-actions` / `.ctx-right` กว้าง 180px เอง |
-| `DatePicker` (`v-model` = 'YYYY-MM-DD', แสดง พ.ศ.) | เลือกวันที่ · ในฟอร์มกว้างเต็มช่อง · ใน `.hdr-actions` / `.ctx-right` กว้าง 150px เอง (app.css) ไม่ต้องเขียน style เพิ่ม |
+| `DatePicker` (`v-model` = 'YYYY-MM-DD', แสดง พ.ศ.) | เลือกวันที่ · ในฟอร์มกว้างเต็มช่อง · ใน `.hdr-actions` / `.ctx-right` กว้าง 10rem เอง (app.css) พอดีวันที่ พ.ศ. ไม่ต้องเขียน style เพิ่ม |
 | `TimePicker` (`v-model` = 'HH:MM', 24 ชั่วโมง, `:step` นาที, `:min-hour` `:max-hour`, `:error`) | เลือกเวลา หน้าตาชุดเดียวกับ DatePicker · ใน `.hdr-actions` / `.ctx-right` กว้าง 120px เอง |
 | `FilePicker` (`v-model`, `multiple`, `accept`) | เลือกไฟล์ |
 | `HScrollTable` | ห่อตารางกว้าง |
@@ -114,7 +114,8 @@
 | `useConfirmDialog()` → `confirmDelete` `confirmDanger` `confirmWarning` `confirmInfo` `alertWarning` `alertInfo` `confirmDialog({...})` | กล่องยืนยัน คืน Promise<boolean> |
 | `useToast().toast('success'\|'error'\|'info'\|'warning', 'ข้อความ')` | แจ้งผลแบบลอย (flash จาก backend แสดงเองอยู่แล้ว) |
 | `@/utils/form` → `requireFields(form, {field: 'ชื่อช่อง'})` | ตรวจช่องบังคับก่อนส่ง |
-| `@/utils/date` → `fmtDate` `fmtDateShort` `fmtDateTime` `fmtDateRange` `toIsoDate` | วันที่ภาษาไทย พ.ศ. |
+| `@/utils/date` → `fmtDate` `fmtDateShort` `fmtDateTime` `fmtDateRange` | แสดงวันที่ภาษาไทย พ.ศ. |
+| `@/utils/date` → `toIsoDate(value)` | แปลงเป็น 'YYYY-MM-DD' ส่งเข้า `DatePicker` / ฟอร์ม — รับสตริงจาก Laravel หรือ `Date` ของ JS (ใช้วันที่ตามเวลาเครื่อง) |
 | `@/utils/number` → `fmtNum` `fmtUnit` `fmtPercent` | ตัวเลขมีจุลภาค |
 
 ## `<style scoped>` ใช้เมื่อไร

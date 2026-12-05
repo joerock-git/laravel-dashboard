@@ -72,8 +72,11 @@ export function fmtDateRange(from, to, fallback = '-') {
     return `${a} – ${b}`;
 }
 
-/** ตัดเหลือ YYYY-MM-DD สำหรับส่งเข้า DatePicker / ฟอร์ม */
+/** ตัดเหลือ YYYY-MM-DD สำหรับส่งเข้า DatePicker / ฟอร์ม · รับทั้งสตริงจากฐานข้อมูลและ Date (ใช้วันที่ตามเวลาเครื่อง) */
 export function toIsoDate(value) {
+    if (value instanceof Date) {
+        return isNaN(value) ? '' : `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+    }
     const d = parse(value);
 
     return d ? `${d.year}-${pad(d.month)}-${pad(d.day)}` : '';

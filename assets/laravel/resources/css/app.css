@@ -223,7 +223,7 @@ textarea.is-invalid{border-color:var(--red) !important;background:var(--red-s)}
 /* DatePicker · TimePicker · SearchSelect กว้าง 100% (scoped ใน component) — ในแถบปุ่มและแถบตัวกรองให้กว้างพอดีวันที่
    ใส่ parent สองชั้นให้ specificity ชนะ .dp[data-v-*] / .tp / .ss ของ component */
 .page-hdr .hdr-actions .dp,
-.ctx .ctx-right .dp{width:150px;flex:0 0 auto}
+.ctx .ctx-right .dp{width:10rem;flex:0 0 auto} /* rem ตามขนาดตัวอักษรที่ผู้ใช้ตั้ง — 150px ตัดปี พ.ศ. */
 .page-hdr .hdr-actions .tp,
 .ctx .ctx-right .tp{width:120px;flex:0 0 auto}
 .page-hdr .hdr-actions .ss,

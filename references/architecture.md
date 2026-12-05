@@ -132,6 +132,7 @@ router.on('success',  (e) => applyDisplay(e.detail.page));
         AddLinkHeadersForPreloadedAssets::class,
     ]);
     $middleware->alias(['module' => CheckModulePermission::class]);
+    $middleware->redirectUsersTo('/home');   // ล็อกอินอยู่แล้วเข้าหน้า guest (เช่น /login) → ไปหน้าแรก
 })
 ->withExceptions(function (Exceptions $exceptions): void {
     // หน้า error ของระบบเองแทนหน้าขาวของ Laravel
@@ -143,6 +144,7 @@ router.on('success',  (e) => applyDisplay(e.detail.page));
         if ($custom && ! $request->expectsJson()) {
             return Inertia::render('Error', [
                 'status'   => $status,
+                'path'     => '/'.ltrim($request->path(), '/'),   // Error.vue ใช้เลือกปุ่มกลับจาก SECTIONS
                 'loggedIn' => (bool) $request->user(),
             ])->toResponse($request)->setStatusCode($status);
         }

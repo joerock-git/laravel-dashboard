@@ -20,6 +20,22 @@ Schema::create('purchase_orders', function (Blueprint $t) {
 
 model: `app/Models/PurchaseOrder.php` (`$fillable`, `$casts`, `department()`)
 
+**คอลัมน์วันที่** (`$t->date(...)` + cast `'date'`) — Eloquent บันทึกเป็น `Y-m-d 00:00:00` บน SQLite (ฐานข้อมูลเริ่มต้น)
+การเทียบกับสตริง `'Y-m-d'` ด้วย `where` / `whereBetween` จึงผิดแบบเงียบ (วันสุดท้ายของช่วงหลุด · ช่วงที่ชนกันพอดีถูกนับว่าซ้อน)
+ให้เทียบด้วย `whereDate()` ทุกครั้ง — ใช้ได้ทั้ง SQLite และ MySQL:
+
+```php
+// ช่วงวันที่ (ส่งออก/กรอง)
+$q->whereDate('doc_date', '>=', $from)->whereDate('doc_date', '<=', $to);
+
+// ห้ามซ้อน: [start, end) ของรายการใหม่ทับรายการเดิม — ต่อกันพอดี (end เดิม = start ใหม่) ไม่นับว่าซ้อน
+$overlap = Model::where('resource_id', $id)
+    ->whereDate('start_date', '<', $data['end_date'])
+    ->whereDate('end_date', '>', $data['start_date'])
+    ->when($current, fn ($w) => $w->whereKeyNot($current->id))   // ตอนแก้ไข ไม่เทียบกับตัวเอง
+    ->exists();
+```
+
 ## 1. ModuleRegistry
 
 ```php
@@ -149,7 +165,7 @@ class PurchaseOrderController extends Controller
             </div>
         </div>
 
-        <!-- แถบสรุป + ตัวกรอง (.ctx เป็น scoped ในหน้า) -->
+        <!-- แถบสรุป + ตัวกรอง (.ctx อยู่ใน app.css ไม่ต้องเขียน style) -->
 
         <div class="card">
             <table class="tbl">

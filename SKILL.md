@@ -57,10 +57,14 @@ php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvid
    ```powershell
    Copy-Item -Path "<skill>\assets\laravel\*" -Destination . -Recurse -Force
    ```
-2. เปลี่ยนชื่อ `database/migrations/create_dashboard_tables.php` ให้มี timestamp ปัจจุบันนำหน้า
+2. เปลี่ยนชื่อ `database/migrations/create_dashboard_tables.php` ให้มี timestamp นำหน้า **ต่อจาก migration ของ spatie 1 วินาที**
    (ต้องรันหลัง migration ของ spatie เพราะไปเพิ่มคอลัมน์ในตาราง `roles` / `permissions`)
+   ห้ามใช้เวลาเครื่อง (`Get-Date`) — ตอน `vendor:publish` ยังไม่ได้ตั้ง timezone ไฟล์ของ spatie จึงได้เวลา UTC
+   ถ้าเครื่องอยู่เขตเวลาที่ช้ากว่า UTC ไฟล์นี้จะเรียงก่อน spatie แล้ว migrate พัง
    ```powershell
-   Rename-Item database\migrations\create_dashboard_tables.php ("{0}_create_dashboard_tables.php" -f (Get-Date -Format "yyyy_MM_dd_HHmmss"))
+   $spatie = (Get-ChildItem database\migrations\*_create_permission_tables.php | Select-Object -First 1).Name
+   $ts = [datetime]::ParseExact($spatie.Substring(0, 17), 'yyyy_MM_dd_HHmmss', $null).AddSeconds(1).ToString('yyyy_MM_dd_HHmmss')
+   Rename-Item database\migrations\create_dashboard_tables.php "${ts}_create_dashboard_tables.php"
    ```
 3. ลบ `resources/views/welcome.blade.php` · ตั้ง `APP_NAME` ใน `.env`
    และให้มี `VITE_APP_NAME="${APP_NAME}"` (Laravel ใหม่มีอยู่แล้ว ห้ามใส่ซ้ำ)
@@ -112,6 +116,7 @@ php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvid
 1. key เป็น **snake_case** (`purchase_order`) · URL เป็น **kebab-case** (`purchase-order`) · ไฟล์ Controller/Vue เป็น **PascalCase**
 2. ตาราง: สร้าง migration ใหม่ของ module (`php artisan make:migration create_<table>_table`) ไม่ใส่รวมใน `create_dashboard_tables`
    · model ใน `app/Models/` พร้อม `$fillable` / `$casts` (ดู `PurchaseOrder.php`)
+   · คอลัมน์วันที่ เทียบ/กรองช่วงด้วย `whereDate()` เท่านั้น ไม่ใช่ `where` / `whereBetween` (ดู module-template.md ข้อ 0)
    · ข้อมูลผูกหน่วยงาน → มีคอลัมน์ `department_id` และเพิ่มเมธอดใน `DataScope` · ข้อมูลกลาง → ไม่ต้องมี แต่เขียนคอมเมนต์ใน controller
    · ข้อมูลตัวอย่าง (ถ้ามี) ใส่ใน `DatabaseSeeder`
 3. เพิ่ม entry ใน `ModuleRegistry::all()` (key, label, color, route, desc, icon, group, in_home)
