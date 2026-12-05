@@ -19,11 +19,14 @@ description: Build or extend a modular admin dashboard on Laravel 12 + Vue 3 + I
    - ชั้นข้อมูล: `DataScope` — กรองว่าผู้ใช้เห็นข้อมูลของใคร (middleware กันได้แค่ว่าเข้าหน้าไหน)
    - ชั้น UI: `can('<key>','<action>')` ใน Vue ซ่อนเมนูและปุ่ม (UX เท่านั้น ไม่ใช่ความปลอดภัย)
 4. **admin ผ่านทุกอย่าง** — PHP เช็ก `isAdmin()` · Vue ได้ `modulePermissions = null`
+5. **ผู้ดูแลตั้งสิทธิ์เองจากหน้าจอ** — เมนู "บทบาทและสิทธิ์" (`/user/role`) เป็นตาราง checkbox module × action
+   สร้าง/แก้/ลบบทบาทได้ไม่ต้องแก้โปรแกรม · `MATRIX` ใน seeder เป็นแค่ค่าตั้งต้น (ดู rbac.md ข้อ 5 และ 9)
 
 ## เลือกงาน
 
 - **เริ่มโปรเจกต์ใหม่** → ทำ "ตั้งโปรเจกต์ใหม่" ด้านล่าง
 - **เพิ่ม module** → ทำ "Checklist: เพิ่ม module" ต้นแบบคือ module `purchase_order` (ดู [references/module-template.md](references/module-template.md))
+- **ตั้งสิทธิ์ให้บทบาท** → ใช้หน้า "บทบาทและสิทธิ์" ในระบบ (ค่าตั้งต้นของบทบาทมาตรฐานแก้ที่ `MATRIX`)
 - **เขียน/แก้หน้า Vue** → ใช้ class และ component จาก [references/ui-classes.md](references/ui-classes.md)
 
 ในโปรเจกต์ที่มีอยู่แล้ว ให้อ่าน `ModuleRegistry.php`, `CheckModulePermission.php` และ group ใน `routes/web.php` ก่อน
@@ -94,6 +97,8 @@ php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvid
 3. เพิ่ม entry ใน `ModuleRegistry::all()` (key, label, color, route, desc, icon, group, in_home)
    · ไอคอนใหม่เพิ่มใน `ICON` (path ของ SVG แบบ stroke)
 4. เพิ่มบทบาทที่ได้สิทธิ์ใน `MATRIX` ของ `DefaultRolesSeeder` แล้วรัน `php artisan db:seed --class=DefaultRolesSeeder`
+   (สร้างสิทธิ์ของ module ใหม่ · บทบาทเดิมได้เพิ่มเฉพาะสิทธิ์ใหม่ ไม่ทับที่ติ๊กไว้ในหน้าบทบาทและสิทธิ์)
+   · แถวของ module ใหม่ขึ้นในหน้า "บทบาทและสิทธิ์" เอง ไม่ต้องแก้หน้านั้น
 5. เพิ่ม route group ใต้ `auth`: `Route::middleware('module:<key>')->prefix('<url>')->name('<key>.')->group(...)`
 6. ชื่อ route ทุกตัวลงท้ายด้วย suffix ที่มีใน `SUFFIX_MAP` (index, show, store, update, destroy, approve, export ...)
    ระวัง suffix ที่ความหมายชนกัน เช่น `cancel` = `delete` — "ยกเลิกบิล/ยกเลิกเอกสาร" ที่ต้องใช้สิทธิ์ `approve` ห้ามตั้งชื่อ `cancel`

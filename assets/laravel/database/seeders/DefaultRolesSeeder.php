@@ -34,10 +34,12 @@ class DefaultRolesSeeder extends Seeder
 
         // 1. สร้าง permission ทุก module × action จาก ModuleRegistry
         $permissions = [];
+        $newPerms = [];   // สิทธิ์ที่เพิ่งสร้างรอบนี้ (module ใหม่)
         foreach (ModuleRegistry::all() as $m) {
             foreach (ModuleRegistry::ACTIONS as $a) {
                 $name = "{$m['key']}.{$a}";
                 $permissions[$name] = Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
+                if ($permissions[$name]->wasRecentlyCreated) $newPerms[$name] = true;
                 $permissions[$name]->forceFill(['module' => $m['key'], 'action' => $a])->save();
             }
         }
@@ -53,6 +55,10 @@ class DefaultRolesSeeder extends Seeder
         }
 
         // 3. admin ได้ทุกสิทธิ์ · 4. บทบาทอื่นตาม MATRIX
+        // MATRIX คือค่าตั้งต้น — หลังจากนั้นผู้ดูแลติ๊กสิทธิ์จากหน้า "บทบาทและสิทธิ์" (RoleController)
+        // รันซ้ำจึงไม่ทับสิทธิ์ที่ติ๊กไว้: บทบาทที่มีอยู่แล้วได้เพิ่มเฉพาะสิทธิ์ของ module ใหม่ที่อยู่ใน MATRIX
+        // ต้องการรีเซ็ตกลับเป็น MATRIX ทั้งหมด: ตั้ง env RBAC_RESET=1 ตอนรัน
+        $reset = (bool) env('RBAC_RESET', false);
         $roles['admin']->syncPermissions(array_values($permissions));
         foreach (self::MATRIX as $roleName => $modules) {
             $grant = [];
@@ -63,7 +69,11 @@ class DefaultRolesSeeder extends Seeder
                     $grant[] = $permissions[$name];
                 }
             }
-            $roles[$roleName]->syncPermissions($grant);
+            if ($reset || $roles[$roleName]->wasRecentlyCreated) {
+                $roles[$roleName]->syncPermissions($grant);
+            } else {
+                $roles[$roleName]->givePermissionTo(array_values(array_filter($grant, fn ($p) => isset($newPerms[$p->name]))));
+            }
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

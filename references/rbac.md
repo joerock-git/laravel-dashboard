@@ -187,10 +187,12 @@ class DefaultRolesSeeder extends Seeder
 
         // 1. สร้าง permission ทุก module × action จาก ModuleRegistry
         $permissions = [];
+        $newPerms = [];
         foreach (ModuleRegistry::all() as $m) {
             foreach (ModuleRegistry::ACTIONS as $a) {
                 $name = "{$m['key']}.{$a}";
                 $permissions[$name] = Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
+                if ($permissions[$name]->wasRecentlyCreated) $newPerms[$name] = true;   // module ใหม่
                 $permissions[$name]->forceFill(['module' => $m['key'], 'action' => $a])->save();
             }
         }
@@ -206,6 +208,7 @@ class DefaultRolesSeeder extends Seeder
         }
 
         // 3. admin ได้ทุกสิทธิ์ · 4. บทบาทอื่นตาม MATRIX
+        $reset = (bool) env('RBAC_RESET', false);
         $roles['admin']->syncPermissions(array_values($permissions));
         foreach (self::MATRIX as $roleName => $modules) {
             $grant = [];
@@ -216,13 +219,23 @@ class DefaultRolesSeeder extends Seeder
                     $grant[] = $permissions[$name];
                 }
             }
-            $roles[$roleName]->syncPermissions($grant);
+            if ($reset || $roles[$roleName]->wasRecentlyCreated) {
+                $roles[$roleName]->syncPermissions($grant);          // บทบาทใหม่ / สั่งรีเซ็ต → ตาม MATRIX
+            } else {
+                // บทบาทเดิม: เพิ่มเฉพาะสิทธิ์ของ module ใหม่ ไม่ทับที่ผู้ดูแลติ๊กไว้ในหน้าบทบาทและสิทธิ์
+                $roles[$roleName]->givePermissionTo(array_values(array_filter($grant, fn ($p) => isset($newPerms[$p->name]))));
+            }
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }
 ```
+
+MATRIX คือ**ค่าตั้งต้น**เท่านั้น — หลังติดตั้ง ผู้ดูแลปรับสิทธิ์จากหน้า "บทบาทและสิทธิ์" (ข้อ 9)
+- รัน `php artisan db:seed --class=DefaultRolesSeeder` ซ้ำ (เช่น หลังเพิ่ม module) → สร้างสิทธิ์ของ module ใหม่
+  และให้บทบาทตาม MATRIX เฉพาะสิทธิ์ใหม่นั้น สิทธิ์เดิมที่ติ๊กไว้ไม่ถูกทับ
+- ต้องการรีเซ็ตทุกบทบาทกลับเป็น MATRIX: `$env:RBAC_RESET=1; php artisan db:seed --class=DefaultRolesSeeder; Remove-Item Env:RBAC_RESET`
 
 ## 6. HandleInertiaRequests — share ไปให้ Vue
 
@@ -352,3 +365,22 @@ class DataScope
 - ใน controller: `DataScope::kpi(Kpi::query(), $request->user())->...`
   และก่อน update/delete: `abort_unless(DataScope::ownsKpi($user, $kpi->department_id, $kpi->owner_id), 403);`
 - ข้อมูลระดับองค์กร (เช่น ทะเบียนกลาง) ไม่ต้องผ่าน DataScope แต่ให้เขียนคอมเมนต์ไว้ที่ controller ว่าทำไม
+
+## 9. หน้าบทบาทและสิทธิ์ (`RoleController` + `Pages/User/Role.vue`)
+
+หน้าที่ผู้ดูแลสร้างบทบาทและติ๊กสิทธิ์เองโดยไม่ต้องแก้โปรแกรม — มากับ `assets/laravel/` ใช้ตามนั้น ไม่ต้องเขียนใหม่
+
+| route (ใน group `module:user`) | action | ทำอะไร |
+|---|---|---|
+| `GET /user/role` → `user.role.index` | view | รายชื่อบทบาท + ตาราง checkbox module × action |
+| `POST /user/role` → `user.role.store` | create | สร้างบทบาท (`name` snake_case · `is_system = false`) แล้ว redirect `?role=<id>` |
+| `PUT /user/role/{role}` → `user.role.update` | update | `syncPermissions()` + ชื่อ/คำอธิบาย · ห้ามแก้ `admin` (422) |
+| `DELETE /user/role/{role}` → `user.role.destroy` | delete | ลบได้เฉพาะบทบาทที่ไม่ใช่ `is_system` และไม่มีผู้ใช้ |
+
+- แถวของตาราง = `ModuleRegistry::all()` จัดกลุ่มตาม `GROUPS` ใน `brand.js` · คอลัมน์ = `ModuleRegistry::ACTIONS`
+  เพิ่ม module ใน registry แล้วแถวขึ้นเอง ไม่ต้องแก้หน้านี้
+- กดหัวคอลัมน์ = ติ๊ก/เอาออกทั้งคอลัมน์ · ช่อง "ทั้งแถว" = ทุก action ของ module นั้น
+- บทบาท `admin` แสดงอย่างเดียว (ติ๊กครบ) เพราะ `isAdmin()` ผ่านทุกสิทธิ์อยู่แล้ว
+- ปุ่มและช่องแก้ไขผูก `can('user', 'create' | 'update' | 'delete')` — ตรงกับ action ของ route ด้านบน
+- บันทึก/สร้าง/ลบ ล้าง cache ของ spatie (`forgetCachedPermissions`) และเขียน `Auditor::log('user.<action>', $role, ...)`
+- บทบาทที่สร้างจากหน้าจอไม่อยู่ใน `GLOBAL_ROLES` ของ DataScope — เห็นข้อมูลเฉพาะหน่วยงานตน

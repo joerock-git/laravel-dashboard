@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -57,6 +58,13 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('module:user')->prefix('user')->name('user.')->group(function () {
         Route::get('/', [UserController::class, 'index'])->name('index');
-        Route::get('/role', [UserController::class, 'roles'])->name('role.index');
+
+        // บทบาทและตารางสิทธิ์ — ติ๊กสิทธิ์จากหน้าจอได้โดยไม่ต้องแก้โปรแกรม
+        Route::prefix('role')->name('role.')->controller(RoleController::class)->group(function () {
+            Route::get('/', 'index')->name('index');              // user.view
+            Route::post('/', 'store')->name('store');             // user.create
+            Route::put('/{role}', 'update')->name('update');      // user.update
+            Route::delete('/{role}', 'destroy')->name('destroy'); // user.delete
+        });
     });
 });
