@@ -40,6 +40,7 @@ app/
     FileUpload.php ...            helper แบบ static
   Jobs/SendNotificationMail.php   งานผ่านคิว
 database/seeders/DefaultRolesSeeder.php
+lang/th/                          validation.php · passwords.php (ใช้เมื่อ APP_LOCALE=th)
 routes/web.php                    route ทั้งหมด จัด group ตาม module
 resources/
   views/app.blade.php             root view ของ Inertia

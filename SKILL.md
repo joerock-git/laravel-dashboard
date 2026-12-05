@@ -38,11 +38,13 @@ description: Build or extend a modular admin dashboard on Laravel 12 + Vue 3 + I
 มีครบทั้งหน้าตา RBAC login กล่องข้อความ โปรไฟล์ ผู้ใช้/บทบาท และ module ตัวอย่าง `purchase_order`
 ห้ามเขียนไฟล์เหล่านี้ใหม่ — คัดลอกแล้วปรับเฉพาะส่วนที่บอกไว้
 assets ทดสอบกับ Inertia 3 · Ziggy 2 · spatie/laravel-permission 6 — คำสั่งด้านล่างล็อก major version ไว้ ห้ามเอาออก
+เวอร์ชันของ composer ใช้ `~X.0` ห้ามเปลี่ยนเป็น `^X` — บน Windows composer เป็น `.bat` cmd จะตัด `^` ทิ้ง
+(`^6` เหลือ `6` = ล็อกที่ 6.0.0 พอดี ติดตั้งกับ Laravel 12 ไม่ได้)
 
 ```powershell
-composer create-project laravel/laravel <project> "^12.0"
+composer create-project laravel/laravel <project> "~12.0"
 cd <project>
-composer require "inertiajs/inertia-laravel:^3" "tightenco/ziggy:^2" "spatie/laravel-permission:^6"
+composer require "inertiajs/inertia-laravel:~3.0" "tightenco/ziggy:~2.0" "spatie/laravel-permission:~6.0"
 npm i "vue@^3" "@inertiajs/vue3@^3" "@vitejs/plugin-vue@^6"
 npm uninstall tailwindcss @tailwindcss/vite
 php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvider"
@@ -63,6 +65,9 @@ php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvid
    · ตั้งเขตเวลาไทย (ค่าเริ่มต้นเป็น UTC เวลาที่บันทึกจะช้ากว่าไทย 7 ชั่วโมง) — ต้องทำ 2 จุด:
      ใส่ `APP_TIMEZONE=Asia/Bangkok` ใน `.env`
      และแก้ `config/app.php` บรรทัด `'timezone' => 'UTC',` เป็น `'timezone' => env('APP_TIMEZONE', 'UTC'),`
+   · ตั้งภาษาไทย: แก้ `APP_LOCALE=en` ใน `.env` เป็น `APP_LOCALE=th`
+     (ข้อความ error ของ validation และรีเซ็ตรหัสผ่านมาจาก `lang/th/` ที่คัดลอกมาในข้อ 1 — ไม่ตั้งจะขึ้นภาษาอังกฤษ)
+     ชื่อช่องภาษาไทยส่งเป็นอาร์กิวเมนต์ที่ 4 ของ `$request->validate()` (ดู module-template.md)
      (Laravel 12 เขียน `'UTC'` ไว้ตายตัว ตั้งแค่ใน `.env` จะไม่มีผล)
 4. แก้ `resources/js/brand.js` — ชื่อระบบ หน่วยงาน โลโก้ กลุ่มโมดูล
    · assets มีโลโก้ชั่วคราว `public/images/logo.svg` — มีโลโก้จริงให้วางใน `public/images/` แล้วแก้ `BRAND.logo` ให้ชี้ไฟล์นั้น
